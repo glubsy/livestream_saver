@@ -105,6 +105,24 @@ optional arguments:
   --skip-download       Skip the download phase (useful to run hook scripts instead). (Default: False)
 ```
 
+# Filtering monitored streams
+
+In `[monitor]` or a `[monitor CHANNEL]` section, `allow_regex` matches either
+the title or the description; `block_regex` rejects a stream if it matches
+either. To filter each field separately, use `allow_title_regex` and
+`block_title_regex` for the title, and `allow_description_regex` and
+`block_description_regex` for the description. For example:
+
+```ini
+allow_title_regex = ^Live High-Definition Views
+```
+
+Patterns use Python regular-expression syntax without `/` delimiters and are
+case-insensitive. All configured allow options must match their respective
+fields; any matching block option rejects the stream. When a filter's metadata
+is unavailable, that filter permits the stream. Channel-specific settings
+override the corresponding `[monitor]` settings; use `''` to clear one.
+
 # Merging segments
 
 The *download* sub-command above should automatically merge the downloaded segments once the live stream has ended. If it failed for whatever reason, this sub-command can be invoked on the directory path to the downloaded segments. That directory should be named something like "stream_capture_{VIDEO_ID}".
@@ -210,10 +228,10 @@ on_download_initiated_command_enabled = false
 # Log command's output (both stdout & stderr)
 on_download_initiated_command_logged = true
 
-# The command will only spawn if these expressions match against the video title + description:
+# The command will only spawn if this matches the video title or description:
 on_download_initiated_command_allow_regex = ".*archiv.*|.*sing.*"
 
-# The command will not spawn if these expressions match (honestly, this is not that useful, so don't use it): 
+# The command will not spawn if this matches the title or description:
 on_download_initiated_command_block_regex = ".*pineapple.*|.*banana.*"
 ```
 You can also skip the downloading phase every time with the following option:

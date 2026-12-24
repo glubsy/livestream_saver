@@ -442,13 +442,17 @@ def _get_target_params(
         "cookies": config.get(sub_cmd, "cookies", vars=args, fallback=None),
         "filters": {
             "allow_regex": None,
-            "block_regex": None
+            "block_regex": None,
+            "allow_title_regex": None,
+            "block_title_regex": None,
+            "allow_description_regex": None,
+            "block_description_regex": None,
         }
     }
 
     # This may throw, it should crash the program to avoid bad surprises
     if sub_cmd == "monitor":
-        for regex_str in ("allow_regex", "block_regex"):
+        for regex_str in params["filters"]:
             try:
                 params["filters"][regex_str] = _get_regex_from_config(
                     sub_cmd, config, regex_str
@@ -503,7 +507,7 @@ def _get_target_params(
             params["webhooks"].update(overriden_webhooks)
 
             # Update regex if it has been specified in the section
-            for regex_str in ("allow_regex", "block_regex"):
+            for regex_str in params["filters"]:
                 try:
                     if re := _get_regex_from_config(section, config, regex_str):
                         params["filters"][regex_str] = re

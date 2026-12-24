@@ -1372,6 +1372,10 @@ class YoutubeLiveStream:
 
         self.allow_regex: Optional[re.Pattern] = filters.get("allow_regex")
         self.block_regex: Optional[re.Pattern] = filters.get("block_regex")
+        self.allow_title_regex: Optional[re.Pattern] = filters.get("allow_title_regex")
+        self.block_title_regex: Optional[re.Pattern] = filters.get("block_title_regex")
+        self.allow_description_regex: Optional[re.Pattern] = filters.get("allow_description_regex")
+        self.block_description_regex: Optional[re.Pattern] = filters.get("block_description_regex")
 
     def get_ytdl_info_opts(self) -> Dict[str, Any]:
         """Return yt-dlp probe options through the dedicated yt-dlp probe helper."""
@@ -1477,7 +1481,9 @@ class YoutubeLiveStream:
 
         return none_filtered_out(
             (self.title, self.description),
-            self.allow_regex, self.block_regex)
+            self.allow_regex, self.block_regex) and none_filtered_out(
+            (self.title,), self.allow_title_regex, self.block_title_regex) and none_filtered_out(
+            (self.description,), self.allow_description_regex, self.block_description_regex)
 
     def pre_download_checks(self) -> bool:
         """

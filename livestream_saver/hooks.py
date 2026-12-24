@@ -59,7 +59,7 @@ class HookCommand():
         if not none_filtered_out(data, self.allow_regex, self.block_regex):
             logger.warning(
                 f"Skipping command spawning for event {self.event_name} because"
-                " one video metadata elements do not satisfy filter regexes: "
+                " the video metadata does not satisfy filter regexes: "
                 f"allowed regex: {self.allow_regex}, blocking regex: {self.block_regex}."
             )
             return

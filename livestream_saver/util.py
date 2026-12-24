@@ -75,44 +75,18 @@ def none_filtered_out(
     block_re: Optional[re.Pattern] = None
 ) -> bool:
     """
-    Return whether all strings in <strings> have not been filtered out by regex
-    expressions in <block_re> and/or allowed by regex expressions in <allow_re>.
-    
-    <block_re> take precedence over <allow_re>, ie. even if a string matches
-    an <allow_re>, return False if the same string matches a <block_re>.
+    Match either available string; a block match takes precedence over an allow.
+    If no metadata is available, allow the item rather than filtering it out.
     """
     if allow_re is None and block_re is None:
         return True
     
-    if not all(strings):
+    available = [string for string in strings if string]
+    if not available:
         return True
-    
-    wanted = True
-    blocked = False
-
-    if allow_re is not None:
-        wanted = False
-    if block_re is not None:
-        blocked = True
-
-    for string in strings:
-        if not string:
-            continue
-        # log.debug(f"Testing {allow_re=} and {block_re=} against \"{string}\"")
-        
-        if allow_re:
-            if allow_match := allow_re.search(string):
-                log.debug(f"{allow_match=} means this is wanted: {string}")
-                wanted = True
-        
-        if block_re:
-            if block_match := block_re.search(string):
-                log.debug(f"{block_match=} means this is blocked: {string}")
-                blocked = True
-    
-    if blocked:
+    if block_re and any(block_re.search(string) for string in available):
         return False
-    return wanted
+    return allow_re is None or any(allow_re.search(string) for string in available)
 
 
 # Base name for each "event"
