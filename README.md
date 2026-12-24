@@ -111,6 +111,12 @@ The *download* sub-command above should automatically merge the downloaded segme
 
 Basic usage example: `python livestream_saver.py merge /path/to/stream_capture_{VIDEO_ID}` (Windows users should use `py livestream_saver.py`)
 
+For native downloads, `vid` and (for separate audio) `aud` normally live inside
+that capture directory. If an older download placed them directly in the output
+directory instead, pass that directory to `merge`, or move its segment directories
+and metadata into the corresponding capture directory first. Check that the
+segments belong to the same stream before merging.
+
 ```
 > python3 livestream_saver.py merge --help
 

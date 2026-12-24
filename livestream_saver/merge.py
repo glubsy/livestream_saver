@@ -1116,7 +1116,11 @@ def collect(data_path: Path, warn_missing: bool = True) -> List[Path]:
         if warn_missing:
             logger.warning("%s does not exist!", data_path)
         return []
-    files = [p for p in data_path.glob('*.ts')]
+    # Ignore Finder metadata and other files that cannot be parsed as segments.
+    files = [
+        p for p in data_path.glob('*.ts')
+        if p.is_file() and re.fullmatch(r'[0-9]+_(?:video|audio)\.ts', p.name)
+    ]
     files.sort()
     return files
 

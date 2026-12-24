@@ -1,6 +1,22 @@
-from livestream_saver.merge import sanitize_filename, get_filetype
+from livestream_saver.merge import collect, sanitize_filename, get_filetype
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import TestCase
+
+
+class TestCollectSegments(TestCase):
+    def test_ignores_finder_metadata_and_other_non_segment_files(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            names = ["0000000001_video.ts", "0000000000_video.ts",
+                     "._0000000000_video.ts", "notes.ts", "abc_video.ts"]
+            for name in names:
+                (path / name).touch()
+            (path / "0000000002_video.ts").mkdir()
+            self.assertEqual(
+                [p.name for p in collect(path)],
+                ["0000000000_video.ts", "0000000001_video.ts"],
+            )
 
 
 class TestSanitizeFilename(TestCase):
