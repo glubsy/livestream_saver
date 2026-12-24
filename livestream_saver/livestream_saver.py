@@ -328,7 +328,7 @@ def _get_hook_from_config(
         cmd = config.get(section, full_hook_name, fallback=None)
         url = config.get(section, full_hook_name + "_url", fallback=None)
 
-    if not url:
+    if suffix == "_webhook" and not url:
         return
     if not cmd:
         return
@@ -337,35 +337,20 @@ def _get_hook_from_config(
         return
     logged = config.getboolean(section, full_hook_name + "_logged", fallback=False)
 
-    try:
-        allow_regex = _get_regex_from_config(section, config, full_hook_name + "_allow_regex")
-    except EmptyRegexException:
-        log.debug(f"Empty value in [{section}] {full_hook_name + '_allow_regex'}")
-        allow_regex = None
-
-    try:
-        block_regex = _get_regex_from_config(section, config, full_hook_name + "_block_regex")
-    except EmptyRegexException:
-        log.debug(f"Empty value in [{section}] {full_hook_name + '_block_regex'}")
-        block_regex = None
-
-    # allow_regex = None
-    # if allow_regex_str := config.get(
-    #     section, hook_name + "_allow_regex", fallback=None):
-    #     allow_regex = parse_regex_str(allow_regex_str)
-
-    # block_regex = None
-    # if block_regex_str := config.get(
-    # section, hook_name + "_block_regex", fallback=None):
-    #     block_regex = parse_regex_str(block_regex_str)
+    filters = {}
+    for name in ("allow_regex", "block_regex", "allow_title_regex", "block_title_regex",
+                 "allow_description_regex", "block_description_regex"):
+        try:
+            filters[name] = _get_regex_from_config(section, config, full_hook_name + "_" + name)
+        except EmptyRegexException:
+            filters[name] = None
 
     if suffix == "_command" and isinstance(cmd, list):
         hook = HookCommand(
             cmd=cmd,
             logged=logged,
             event_name=hook_name,
-            allow_regex=allow_regex,
-            block_regex=block_regex
+            **filters
         )
         # The same object is used on many different videos, others are only used
         # as part of the live stream object, so they are usually called once only anyway.
@@ -378,8 +363,7 @@ def _get_hook_from_config(
             payload=cmd,
             logged=logged,
             event_name=hook_name,
-            allow_regex=allow_regex,
-            block_regex=block_regex
+            **filters
         )
         return hook
 
@@ -417,6 +401,17 @@ def _get_regex_from_config(
     return None
 
 
+def _reject_legacy_monitor_regex(config: ConfigParser, section: str) -> None:
+    for name in ("allow_regex", "block_regex"):
+        value = config.get(section, name, fallback="").strip().strip("\"'").strip()
+        if value:
+            raise ValueError(
+                f"[{section}] {name} is no longer supported; use "
+                f"{name.replace('_regex', '_title_regex')} and/or "
+                f"{name.replace('_regex', '_description_regex')} instead."
+            )
+
+
 def _get_target_params(
     config: ConfigParser,
     args: Dict,
@@ -441,8 +436,6 @@ def _get_target_params(
         "webhooks": get_hooks_for_section(sub_cmd, config, "_webhook"),
         "cookies": config.get(sub_cmd, "cookies", vars=args, fallback=None),
         "filters": {
-            "allow_regex": None,
-            "block_regex": None,
             "allow_title_regex": None,
             "block_title_regex": None,
             "allow_description_regex": None,
@@ -452,6 +445,7 @@ def _get_target_params(
 
     # This may throw, it should crash the program to avoid bad surprises
     if sub_cmd == "monitor":
+        _reject_legacy_monitor_regex(config, sub_cmd)
         for regex_str in params["filters"]:
             try:
                 params["filters"][regex_str] = _get_regex_from_config(
@@ -459,7 +453,6 @@ def _get_target_params(
                 )
             except EmptyRegexException:
                 log.debug(f"Empty value in {sub_cmd} section for {regex_str}")
-                pass
 
     # The user already has explicitly passed this argument, so we can ignore
     # any [monitor channel] section.
@@ -475,6 +468,7 @@ def _get_target_params(
         if len(section) <= len("monitor "):
             continue
         if override is None or override == section[len("monitor "):]:
+            _reject_legacy_monitor_regex(config, section)
             log.info(f"Using custom monitor section \"{section}\".")
             params["URL"] = config.get(
                 section, "URL", fallback=None
@@ -513,8 +507,7 @@ def _get_target_params(
                         params["filters"][regex_str] = re
                 except EmptyRegexException:
                     log.debug(f"Empty value in {section} section for {regex_str}.")
-                    # In case of empty string, remove any regex that could have
-                    # been set from the monitor section.
+                    # Clear a filter inherited from the monitor section.
                     params["filters"][regex_str] = None
             # Use the first section encountered if override is None
             break

@@ -4,25 +4,30 @@ import logging
 from typing import Optional, Dict, Any, List
 from subprocess import Popen, DEVNULL
 from datetime import datetime
-from livestream_saver.util import none_filtered_out
+from livestream_saver.util import metadata_matches_filters
 
 # logger = logging.getLogger("livestream_saver")
 
-class HookCommand():
+class HookCommand:
     def __init__(
     self, 
     cmd: Optional[List], 
     logged: bool,
     event_name: str,
     allow_regex: Optional[re.Pattern] = None,
-    block_regex: Optional[re.Pattern] = None
+    block_regex: Optional[re.Pattern] = None,
+    allow_title_regex: Optional[re.Pattern] = None,
+    block_title_regex: Optional[re.Pattern] = None,
+    allow_description_regex: Optional[re.Pattern] = None,
+    block_description_regex: Optional[re.Pattern] = None,
     ) -> None:
         self.cmd : Optional[List] = cmd
         self.logged = logged
         self.enabled = True
         self.call_only_once = True
-        self.allow_regex = allow_regex
-        self.block_regex = block_regex
+        self.filters = {"allow_regex": allow_regex, "block_regex": block_regex,
+                        "allow_title_regex": allow_title_regex, "block_title_regex": block_title_regex,
+                        "allow_description_regex": allow_description_regex, "block_description_regex": block_description_regex}
         self.event_name: str = event_name
 
         self._kwargs: Dict[Any, Any] = {
@@ -55,12 +60,11 @@ class HookCommand():
         
         logger = args.get("logger", logging.getLogger("livestream_saver"))
         
-        data = (args.get("title"), args.get("description"))
-        if not none_filtered_out(data, self.allow_regex, self.block_regex):
+        if not metadata_matches_filters(args.get("title"), args.get("description"), self.filters):
             logger.warning(
                 f"Skipping command spawning for event {self.event_name} because"
                 " the video metadata does not satisfy filter regexes: "
-                f"allowed regex: {self.allow_regex}, blocking regex: {self.block_regex}."
+                f"filters: {self.filters}."
             )
             return
 

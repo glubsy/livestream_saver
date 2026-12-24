@@ -89,6 +89,15 @@ def none_filtered_out(
     return allow_re is None or any(allow_re.search(string) for string in available)
 
 
+def metadata_matches_filters(title, description, filters) -> bool:
+    """Apply combined and field-specific allow/block patterns to metadata."""
+    return (
+        none_filtered_out((title, description), filters.get("allow_regex"), filters.get("block_regex"))
+        and none_filtered_out((title,), filters.get("allow_title_regex"), filters.get("block_title_regex"))
+        and none_filtered_out((description,), filters.get("allow_description_regex"), filters.get("block_description_regex"))
+    )
+
+
 # Base name for each "event"
 event_props = [
     "on_upcoming_detected",

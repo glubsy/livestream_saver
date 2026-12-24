@@ -11,9 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Daily GitHub Actions check for yt-dlp releases that rebuilds and publishes the latest container image from the latest project release
 - yt-dlp logging in download logs
 - Separate allow and block regex filters for stream titles and descriptions
+- Separate title and description regex filters for commands and webhooks
 - Instructions for merging recordings whose segment directories were saved directly in the output directory
 
 ### Changed
+- BREAKING: Replaced the combined monitor `allow_regex` and `block_regex` options with title- and description-specific filters; existing nonempty settings must be migrated
 - Delegated stream selection to yt-dlp and separated probing and downloading into dedicated classes
 - Improved detection of ended livestreams and handling of HTTP 429 responses
 - Improved merge duration detection and logging of missing segments
@@ -26,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed cookie handling during yt-dlp probing and prevented download loops with cookies
 - Ignored Finder metadata and other invalid segment filenames when merging
 - Fixed block regex matching and evaluated filters against available metadata
+- Fixed configured command hooks being discarded when no webhook URL was present
 
 ## [v2.0.0] - 2026-06-15
 

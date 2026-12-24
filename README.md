@@ -107,9 +107,7 @@ optional arguments:
 
 # Filtering monitored streams
 
-In `[monitor]` or a `[monitor CHANNEL]` section, `allow_regex` matches either
-the title or the description; `block_regex` rejects a stream if it matches
-either. To filter each field separately, use `allow_title_regex` and
+In `[monitor]` or a `[monitor CHANNEL]` section, use `allow_title_regex` and
 `block_title_regex` for the title, and `allow_description_regex` and
 `block_description_regex` for the description. For example:
 
@@ -122,6 +120,9 @@ case-insensitive. All configured allow options must match their respective
 fields; any matching block option rejects the stream. When a filter's metadata
 is unavailable, that filter permits the stream. Channel-specific settings
 override the corresponding `[monitor]` settings; use `''` to clear one.
+The former monitor-level `allow_regex` and `block_regex` options are no longer
+supported. Move those patterns to the title or description options that match
+your intended behavior. Hook and webhook regex options remain separate.
 
 # Merging segments
 
@@ -228,12 +229,15 @@ on_download_initiated_command_enabled = false
 # Log command's output (both stdout & stderr)
 on_download_initiated_command_logged = true
 
-# The command will only spawn if this matches the video title or description:
-on_download_initiated_command_allow_regex = ".*archiv.*|.*sing.*"
+# The command will only spawn if this matches the video title:
+on_download_initiated_command_allow_title_regex = ".*archiv.*|.*sing.*"
 
-# The command will not spawn if this matches the title or description:
-on_download_initiated_command_block_regex = ".*pineapple.*|.*banana.*"
+# The command will not spawn if this matches the description:
+on_download_initiated_command_block_description_regex = ".*pineapple.*|.*banana.*"
 ```
+Hooks and webhooks also accept `allow_description_regex` and `block_title_regex`
+suffixes. Their existing `allow_regex` and `block_regex` suffixes still match
+either field. All configured allow filters must match, and any block match wins.
 You can also skip the downloading phase every time with the following option:
 ```ini
 # Skip download phase and only run the subprocess when a stream has started

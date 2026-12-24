@@ -1370,8 +1370,6 @@ class YoutubeLiveStream:
         self.video_outpath = self.output_dir / 'vid'
         self.audio_outpath = self.output_dir / 'aud'
 
-        self.allow_regex: Optional[re.Pattern] = filters.get("allow_regex")
-        self.block_regex: Optional[re.Pattern] = filters.get("block_regex")
         self.allow_title_regex: Optional[re.Pattern] = filters.get("allow_title_regex")
         self.block_title_regex: Optional[re.Pattern] = filters.get("block_title_regex")
         self.allow_description_regex: Optional[re.Pattern] = filters.get("allow_description_regex")
@@ -1480,8 +1478,6 @@ class YoutubeLiveStream:
             self.description = self._initial_metadata.get("description")
 
         return none_filtered_out(
-            (self.title, self.description),
-            self.allow_regex, self.block_regex) and none_filtered_out(
             (self.title,), self.allow_title_regex, self.block_title_regex) and none_filtered_out(
             (self.description,), self.allow_description_regex, self.block_description_regex)
 

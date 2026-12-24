@@ -16,7 +16,7 @@ from email.mime.base import MIMEBase
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from email import encoders
-from livestream_saver.util import UA, none_filtered_out
+from livestream_saver.util import UA, metadata_matches_filters
 from urllib.request import Request, urlopen
 from urllib.parse import urlparse
 from urllib.error import HTTPError
@@ -179,12 +179,17 @@ class WebHookFactory():
         self, url: str, payload: str, logged: bool,
         event_name: str,
         allow_regex: Optional[Pattern] = None,
-        block_regex: Optional[Pattern] = None
+        block_regex: Optional[Pattern] = None,
+        allow_title_regex: Optional[Pattern] = None,
+        block_title_regex: Optional[Pattern] = None,
+        allow_description_regex: Optional[Pattern] = None,
+        block_description_regex: Optional[Pattern] = None,
     ) -> None:
         self.logged = logged
         self.enabled = True
-        self.allow_regex = allow_regex
-        self.block_regex = block_regex
+        self.filters = {"allow_regex": allow_regex, "block_regex": block_regex,
+                        "allow_title_regex": allow_title_regex, "block_title_regex": block_title_regex,
+                        "allow_description_regex": allow_description_regex, "block_description_regex": block_description_regex}
         self.event_name: str = event_name
         self.headers = { 'user-agent': UA }
         # The raw payload string from the config file
@@ -194,10 +199,7 @@ class WebHookFactory():
     def get(self, args: Dict):
         """Create a WebHook object, using the configured parameters.
         If a regex from the config file matches, return None."""
-        if not none_filtered_out(
-            (args.get("title"), args.get("description")),
-            self.allow_regex, self.block_regex
-        ):
+        if not metadata_matches_filters(args.get("title"), args.get("description"), self.filters):
             logger.debug(
                 f"Skipping webhook for {self.event_name} due to regex filter.")
             return None
