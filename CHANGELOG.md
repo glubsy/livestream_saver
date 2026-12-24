@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v2.1.0] - 2026-12-24
+
+### Added
+- Daily GitHub Actions check for yt-dlp releases that rebuilds and publishes the latest container image from the latest project release
+- yt-dlp logging in download logs
+
+### Changed
+- Delegated stream selection to yt-dlp and separated probing and downloading into dedicated classes
+- Improved detection of ended livestreams and handling of HTTP 429 responses
+- Improved merge duration detection and logging of missing segments
+- Documented the interaction between cookies and yt-dlp's `live_from_start` option
+
+### Fixed
+- Fixed native downloader staging directory creation and output paths
+- Retried downloads on timeout errors
+- Used cached metadata after lookup failures and avoided repeated lookups for empty descriptions
+- Fixed cookie handling during yt-dlp probing and prevented download loops with cookies
+
 ## [v2.0.0] - 2026-06-15
 
 ### Added
@@ -15,6 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dedicated Docker Compose service for the external bgutil POT provider
 - Podman-specific Compose override file using host networking
 - Optional dependency group / requirements file for POT-related yt-dlp integration
+- Container development script for local builds and testing
+- GitHub Actions workflow to publish container images on release
 
 ### Changed
 - BREAKING: Renamed `max_video_quality` to `max_video_height` in configuration handling
@@ -26,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Moved the bgutil POT provider out of the downloader container image and into a separate service
 - Moved POT-related Python package out of the default dependency set and into optional installation paths
 - Updated Docker and installation documentation to describe the external POT provider requirement
+- Removed the automatic yt-dlp upgrade at container startup
 
 ### Fixed
 - Fixed selection of the most appropriate muxed HLS format based on the configured maximum video width
