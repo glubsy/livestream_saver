@@ -8,7 +8,7 @@ x-defaults:
     dockerfile: docker/Containerfile
   image: livestream_saver:latest
   restart: always
-  # to upgrade yt-dlp on every container start
+  # Forward signals and reap orphaned child processes started by the app.
   init: true
   tty: true         # interactive terminal for carriage-return progress updates
   stdin_open: true  # keep stdin open

@@ -80,6 +80,12 @@ It also disables TTY allocation for the downloader services so segment progress 
 
 # Maintainer notes
 
+The yt-dlp update workflow checks GitHub releases daily. When the published
+`latest` image has a different yt-dlp version, it rebuilds the latest published
+project release with that version and pushes `latest` to Docker Hub. Release
+version tags are not changed. The workflow uses the same Docker Hub credentials
+as the release publishing workflow and can also be started manually.
+
 As a memo, to push a new image to Docker Hub:
 
 ```sh
